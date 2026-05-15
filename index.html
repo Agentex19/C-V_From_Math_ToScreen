@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graficador Vectorial</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">∮</div>
+  <h1>Graficador Vectorial <span>— Analisis Vectorial</span></h1>
+  <div class="badge">Made by Zenteno, U</div>
+</header>
+
+<div class="layout">
+  <div class="panel">
+
+    <!-- VENTANA DE VISTA -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #fbbf24;"></span>
+        Ventana del plano
+      </div>
+      <div class="row2">
+        <div>
+          <label>x mínimo</label>
+          <input type="number" id="vxMin" value="-5" step="1">
+        </div>
+        <div>
+          <label>x máximo</label>
+          <input type="number" id="vxMax" value="5" step="1">
+        </div>
+      </div>
+      <div class="row2" style="margin-top:8px">
+        <div>
+          <label>y mínimo</label>
+          <input type="number" id="vyMin" value="-5" step="1">
+        </div>
+        <div>
+          <label>y máximo</label>
+          <input type="number" id="vyMax" value="5" step="1">
+        </div>
+      </div>
+      <div id="viewError" class="error-msg"></div>
+      <div class="presets" style="margin-top:8px">
+        <button class="preset-btn" onclick="setView(-5,5,-5,5)">±5</button>
+        <button class="preset-btn" onclick="setView(-10,10,-10,10)">±10</button>
+        <button class="preset-btn" onclick="setView(-2,2,-2,2)">±2</button>
+        <button class="preset-btn" onclick="setView(-1,1,-1,1)">±1</button>
+        <button class="preset-btn" onclick="setView(0,10,0,10)">Cuadrante I</button>
+      </div>
+    </div>
+
+    <!-- CURVA PARAMETRIZADA -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #60a5fa;"></span>
+        Curva parametrizada
+      </div>
+      <label>x(t)</label>
+      <input type="text" id="xExpr" value="cos(t)" spellcheck="false">
+      <label>y(t)</label>
+      <input type="text" id="yExpr" value="sin(t)" spellcheck="false">
+      <div id="curveError" class="error-msg"></div>
+      <div class="presets">
+        <button class="preset-btn" onclick="setPreset('curve','cos(t)','sin(t)')">Círculo</button>
+        <button class="preset-btn" onclick="setPreset('curve','t','t^2')">Parábola</button>
+        <button class="preset-btn" onclick="setPreset('curve','cos(t)^3','sin(t)^3')">Astroide</button>
+        <button class="preset-btn" onclick="setPreset('curve','t*cos(t)','t*sin(t)')">Espiral</button>
+        <button class="preset-btn" onclick="setPreset('curve','sin(2*t)','sin(3*t)')">Lissajous</button>
+      </div>
+    </div>
+
+    <!-- INTERVALO -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #a78bfa;"></span>
+        Intervalo del parámetro
+      </div>
+      <div class="row2">
+        <div>
+          <label>t mínimo</label>
+          <input type="number" id="tmin" value="0" step="0.1">
+        </div>
+        <div>
+          <label>t máximo</label>
+          <input type="number" id="tmax" value="6.2832" step="0.1">
+        </div>
+      </div>
+      <label>t actual</label>
+      <div class="slider-block">
+        <input type="range" id="slider" min="0" max="1000" value="0">
+        <span class="slider-val" id="tDisplay">0.00</span>
+      </div>
+    </div>
+
+    <!-- CAMPO VECTORIAL -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #6ee7b7;"></span>
+        Campo vectorial F(x, y)
+      </div>
+      <label>P(x, y) — componente horizontal</label>
+      <input type="text" id="pExpr" value="-y" spellcheck="false">
+      <label>Q(x, y) — componente vertical</label>
+      <input type="text" id="qExpr" value="x" spellcheck="false">
+      <div id="fieldError" class="error-msg"></div>
+      <div class="presets">
+        <button class="preset-btn" onclick="setPreset('field','-y','x')">Rotacional</button>
+        <button class="preset-btn" onclick="setPreset('field','x','y')">Radial</button>
+        <button class="preset-btn" onclick="setPreset('field','y','x')">Hiperbólico</button>
+        <button class="preset-btn" onclick="setPreset('field','1','0')">Uniforme →</button>
+        <button class="preset-btn" onclick="setPreset('field','-x','-y')">Pozo</button>
+      </div>
+    </div>
+
+    <!-- OPCIONES -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #f97316;"></span>
+        Opciones de visualización
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showTangent" checked> Vector tangente (verde)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showField" checked> Campo vectorial
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showFieldAtPoint" checked> Campo en punto (morado)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showNormal"> Vector normal (naranja)
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="showTrace"> Rastro del punto
+      </label>
+      <label style="margin-top:12px">Densidad del campo</label>
+      <div class="slider-block">
+        <input type="range" id="density" min="2" max="8" value="4" step="1">
+        <span class="slider-val" id="densityDisplay">4</span>
+      </div>
+    </div>
+
+    <!-- LEYENDA -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #888;"></span>
+        Leyenda
+      </div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-line" style="background:#60a5fa;"></div> Curva C(t)
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:rgba(255,255,255,0.25);"></div> Campo F(x,y)
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:#34d399; height:3px;"></div> Tangente C'(t)
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:#c084fc; height:3px;"></div> F en punto
+        </div>
+        <div class="legend-item">
+          <div class="legend-line" style="background:#fb923c; height:3px;"></div> Normal
+        </div>
+        <div class="legend-item">
+          <div style="width:10px;height:10px;border-radius:50%;background:#f87171;"></div> Punto p(t)
+        </div>
+      </div>
+    </div>
+
+    <!-- DATOS EN t -->
+    <div class="section">
+      <div class="section-title">
+        <span class="dot" style="background: #f87171;"></span>
+        Datos en t
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">x(t)</div><div class="stat-val" id="infoX">—</div></div>
+        <div class="stat"><div class="stat-label">y(t)</div><div class="stat-val" id="infoY">—</div></div>
+        <div class="stat"><div class="stat-label">|C'(t)|</div><div class="stat-val" id="infoSpeed">—</div></div>
+        <div class="stat"><div class="stat-label">|F(p)|</div><div class="stat-val" id="infoFieldMag">—</div></div>
+      </div>
+      <div class="info-box">
+        <b>F · T</b> (producto punto normalizado) = <span id="infoDot" style="color:var(--green);">—</span><br>
+        Indica si el campo <b>favorece</b> (+) o <b>se opone</b> (−) al movimiento.
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-area">
+    <canvas id="canvas" width="620" height="620"></canvas>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+// Preset de ventana (accesible desde los botones inline)
+function setView(xMin, xMax, yMin, yMax) {
+  document.getElementById("vxMin").value = xMin;
+  document.getElementById("vxMax").value = xMax;
+  document.getElementById("vyMin").value = yMin;
+  document.getElementById("vyMax").value = yMax;
+  tracePoints = [];
+  update();
+}
+</script>
+</body>
+</html>
